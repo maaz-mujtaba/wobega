@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, Numeric, String, Boolean, DateTime, TIMESTAMP, Text, ForeignKey, UniqueConstraint, BIGINT
+from sqlalchemy.orm import relationship
 from app.database import Base
 from sqlalchemy.sql import func
 
@@ -60,6 +61,8 @@ class orders(Base):
     shipping_address = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(),nullable=False)
+    items = relationship("order_items", back_populates="order", cascade="all, delete-orphan", order_by="order_items.order_items_id")
+
 class order_items(Base):
     __tablename__ = "order_items"
 
@@ -69,6 +72,7 @@ class order_items(Base):
     quantity = Column(Integer, nullable=False)
     unit_price = Column(Numeric(12,2), nullable=False)
     sub_total = Column(Numeric(12,2), nullable=False)
+    order = relationship("orders", back_populates="items")
 
 class carts(Base):
 

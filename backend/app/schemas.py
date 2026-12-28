@@ -1,6 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
 from datetime import datetime
+from decimal import Decimal
 
 class UserBase(BaseModel):
     user_id : int
@@ -81,33 +82,30 @@ class OrderBase(BaseModel):
     order_id : int
     customer_id : int
     status : str
-    total_amount : float
+    total_amount : Decimal
     shipping_address : str
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+class OrderItemCreate(BaseModel):
+    product_listing_id: int = Field(gt=0)
+    quantity: int = Field(gt=0)
 
 class OrderCreate(BaseModel):
-    customer_id : int
-    shipping_address : str
-    status : str
-    class Config:
-        from_attributes = True
+    customer_id: int = Field(gt=0)
+    shipping_address: str = Field(min_length=1)
+    items: list[OrderItemCreate] = Field(min_length=1)
 
-class OrderItems(BaseModel):
-    order_item_id : int
-    order_id : int
-    product_listing_id : int
-    quantity : int
-    unit_price : float
-    sub_total : float
+class OrderItemBase(BaseModel):
+    order_items_id: int
+    order_id: int
+    product_listing_id: int
+    quantity: int
+    unit_price: Decimal
+    sub_total: Decimal
+    model_config = ConfigDict(from_attributes=True)
 
-class OrderItemsCreate(OrderItems):
-    order_item_id : int
-    product_listing_id : int
-    order_id : int
-    quantity : int
-    unit_price : float
-    sub_total : float
+class OrderWithItems(OrderBase):
+    items: list[OrderItemBase] = Field(default_factory=list)
 
 class CartBase(BaseModel):
     cart_id : int
